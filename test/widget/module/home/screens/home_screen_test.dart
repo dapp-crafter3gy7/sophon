@@ -19,6 +19,7 @@ void main() {
   setUp(() {
     mockWeb3Cubit = MockWeb3Cubit();
     mockWalletConnect = MockWalletConnect();
+    when(() => mockWeb3Cubit.fetchGreeting()).thenAnswer((_) async {});
   });
 
   Future<void> pumpWidget(WidgetTester tester) async => tester.pumpWidget(
@@ -32,6 +33,7 @@ void main() {
                 chainId: 1,
               ),
               uri: '',
+              provider: WalletProvider.metaMask,
             ),
           ),
         ),
@@ -47,7 +49,7 @@ void main() {
           mockWeb3Cubit,
           Stream<Web3State>.fromIterable(
             <Web3State>[
-              InitializeProviderSuccess(
+              InitializeMetaMaskProviderSuccess(
                 accountAddress: accountAddress,
                 networkName: getNetworkName(chainId),
               )
@@ -68,7 +70,7 @@ void main() {
           mockWeb3Cubit,
           Stream<Web3State>.fromIterable(
             <Web3State>[
-              InitializeProviderSuccess(
+              InitializeMetaMaskProviderSuccess(
                 accountAddress: accountAddress,
                 networkName: networkName,
               )
@@ -140,8 +142,9 @@ void main() {
             'On click edit button should trigger updateGreeting function inside cubit.',
             (WidgetTester tester) async {
           when(() => mockWeb3Cubit.state).thenReturn(const Web3State());
-          when(() => mockWeb3Cubit.updateGreeting(any()))
-              .thenAnswer((_) async {});
+          when(() => mockWeb3Cubit.updateGreeting(
+              provider: WalletProvider.metaMask,
+              text: any(named: 'text'))).thenAnswer((_) async {});
 
           await pumpWidget(tester);
           await tester.pump();
@@ -154,15 +157,17 @@ void main() {
           await tester.pump();
 
           verify(
-            () => mockWeb3Cubit.updateGreeting(any()),
+            () => mockWeb3Cubit.updateGreeting(
+                provider: WalletProvider.metaMask, text: any(named: 'text')),
           ).called(1);
         });
 
         testWidgets('On fail update it should show snackbar and related error.',
             (WidgetTester tester) async {
           when(() => mockWeb3Cubit.state).thenReturn(const Web3State());
-          when(() => mockWeb3Cubit.updateGreeting(any()))
-              .thenAnswer((_) async {});
+          when(() => mockWeb3Cubit.updateGreeting(
+              provider: WalletProvider.metaMask,
+              text: any(named: 'text'))).thenAnswer((_) async {});
           const String errorCode = '404';
           const String errorMessage = 'Something went wrong';
           whenListen(
@@ -190,7 +195,8 @@ void main() {
           'On click disconnect button should trigger closeConnection function.',
           (WidgetTester tester) async {
         when(() => mockWeb3Cubit.state).thenReturn(const Web3State());
-        when(() => mockWeb3Cubit.closeConnection()).thenAnswer((_) async {});
+        when(() => mockWeb3Cubit.closeConnection(WalletProvider.metaMask))
+            .thenAnswer((_) async {});
 
         await pumpWidget(tester);
         await tester.pump();
@@ -203,7 +209,7 @@ void main() {
         await tester.pump();
 
         verify(
-          () => mockWeb3Cubit.closeConnection(),
+          () => mockWeb3Cubit.closeConnection(WalletProvider.metaMask),
         ).called(1);
       });
     });
